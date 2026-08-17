@@ -1,0 +1,21 @@
+# SLAM 评测回放配置 —— BenchmarkRunner 评测执行时读取（runner/config.py）
+#
+# 职责：定义数据源、转发白名单与输出映射。
+# - 输入侧与 device 层对齐（/device/source/{id}/data）
+# - 输出侧按会话隔离（namespace 模板运行时替换 session_id）
+
+dataset:
+  uri: /data/bags/tum_fr1_desk   # ROS2 rosbag 目录（sqlite3）
+  speed: 1.0                     # 回放速度：1.0 实时，>1 加速，<1 减速
+
+topics:                          # 输入 topic 白名单（DataLoader 只读这些；省略则读全部）
+  - /device/source/body_imu/data
+  - /device/source/lidar_front/data
+  - /est/pose
+
+remap:                           # 输入 topic -> 输出逻辑名（tzcomm remap）
+  /device/source/body_imu/data: imu
+  /device/source/lidar_front/data: lidar
+  /est/pose: est_pose
+
+namespace: "session/{session_id}"   # 会话前缀模板，可含 {session_id}，运行时替换
